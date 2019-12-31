@@ -1,5 +1,20 @@
 ### 如何使用 **Qf.Core.AutoMapper** 来完成对象映射
 
+#### Application项目
+引用 **`Qf.Core.AutoMapper`** NuGet包
+
+添加`Profile`映射配置文件
+```
+public class ApplicationAutoMapperProfile : Profile
+{
+    public ApplicationAutoMapperProfile()
+    {
+        //在这里添加要映射的对象及其相关配置
+        CreateMap<CreateTodoTaskInput, TodoTask>();
+    }
+}
+```
+
 #### WebApi项目
 
 在静态类`CustomExtensionsMethods`添加以下扩展方法:
@@ -30,23 +45,35 @@ public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
     ...
     app.UseHttpsRedirection();
 
-    _**app.UseQfAutoMapper();**_
+    app.UseQfAutoMapper();
 
     app.UseRouting();
     ...
 }
 ```
-#### Application项目
-引用`Qf.Core.AutoMapper`NuGet包
-添加`Profile`映射配置文件
+
+#### 用法
+
 ```
-public class ApplicationAutoMapperProfile : Profile
+public class CreateTodoTaskCommandHandler : IRequestHandler<CreateTodoTaskCommand, bool>
 {
-    public ApplicationAutoMapperProfile()
+    private readonly IObjectMapper _objectMapper;
+    private readonly IRepository<TodoTask, Guid> _repository;
+
+    public CreateTodoTaskCommandHandler(IObjectMapper objectMapper,
+        IRepository<TodoTask, Guid> repository)
     {
-        //在这里添加要映射的对象及其相关配置
-        CreateMap<CreateTodoTaskInput, TodoTask>();
+        _objectMapper = objectMapper ?? throw new ArgumentNullException(nameof(objectMapper));
+        _repository = repository ?? throw new ArgumentNullException(nameof(repository));
+    }
+    public async Task<bool> Handle(CreateTodoTaskCommand message, CancellationToken cancellationToken)
+    {
+        var model = _objectMapper.Map<CreateTodoTaskInput, TodoTask>(message.Data);
+        model.CreationTime = DateTime.Now;
+        await _repository.AddAsync(model, autoSave: true, cancellationToken);
+        return true;
     }
 }
 ```
+注入`IObjectMapper`对象,调用 `IObjectMapper` 的 `Map<,>()`方法获取映射对象
 
