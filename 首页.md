@@ -1,4 +1,3 @@
-Welcome to the Qf.Core wiki!
 # Qf.Core
 
 ### 介绍
