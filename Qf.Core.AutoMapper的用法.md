@@ -38,6 +38,12 @@ public void ConfigureServices(IServiceCollection services)
     ...
 }
 ```
+
+修改`AddCustomDbContext`方法，添加对`IObjectMapper`的注入代码
+```
+services.AddAssembly(typeof(IObjectMapper).Assembly);
+```
+
 同时在`Configure`方法中使用`AutoMapper`的扩展方法`UseQfAutoMapper`:
 ```
 public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
