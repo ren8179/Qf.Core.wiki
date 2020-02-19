@@ -83,3 +83,4 @@ public class CreateTodoTaskCommandHandler : IRequestHandler<CreateTodoTaskComman
 ```
 注入`IObjectMapper`对象,调用 `IObjectMapper` 的 `Map<,>()`方法获取映射对象
 
+具体用法请参考示例项目 `Qf.SysTodoList`
